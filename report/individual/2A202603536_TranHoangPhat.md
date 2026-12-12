@@ -32,6 +32,7 @@
   - `score`: `75.0%` (`category: 85.0%`, `priority: 65.0%`, `escalate: 75.0%`)
   - `json_valid_rate`: `100.0%` | `tool_error_rate`: `0.0%`
   - `p95_latency_ms`: `1074 ms` | `cost_per_item_usd`: `$0.000064`
+- Ảnh Langfuse lọc `version:v1-417e8368`: `submission/evidence/cp2-v1-version-filter.jpg`.
 - Field yếu nhất và 2 trace minh họa:
   - Field yếu nhất là **`priority` (`65.0%`, sai 7/20 ticket)**.
   - Trace 1: `T021` — trace_id `8663a20e02b9f9836e889a78b22f376a` (tủ lạnh mini bị móp hộp, sản phẩm vỡ): output `{"category": "hang_hong", "priority": "P3", "escalate": true, ...}` — dự đoán sai `priority` là `P3` dù hàng giá trị cao bị vỡ.
@@ -76,6 +77,7 @@
   - `paused`: `rel-0cf9b4cbc2` (`judge_coverage=0.750 < 0.9` -> `INCONCLUSIVE` -> `paused`, production giữ `v1`), evidence: `submission/reports/rel-0cf9b4cbc2-{baseline,candidate,gate}.json`.
   - `promoted`: `rel-2e5bbd2bb7` (`PASS` -> `promoted`, production lên `v2`), evidence: `submission/reports/rel-2e5bbd2bb7-{baseline,candidate,gate}.json`.
 - Link PR có check `eval-gate` xanh: https://github.com/phattoohigh/K5-Track2-DAY26-TranHoangPhat-2A202603536-LLMOps-AgentOps-Release-Observability/pull/1 (`submission/evidence/pr-v2-green.jpg`; 1/1 check passed, đã merge vào `main`).
+- Ảnh Langfuse lọc `version:v2-59e8b9b0`: `submission/evidence/cp4-v2-version-filter.jpg`.
 - So sánh trace v1 và v2 trên cùng một ticket (`T021`):
   - `v1` trace `8663a20e02b9f9836e889a78b22f376a`: `priority: "P3"` (sai).
   - `v2` trace `cbf2643af54d5d2080922bbd2e658639`: `priority: "P1"` (đúng).
@@ -89,6 +91,7 @@
   4. `2026-12-12T08:43:41Z` (`rel-1a8513c0dd`): chạy `rollback --to-version 2 --ticket INC-20261212` -> **rolled-back** (production trở về `v2`).
 - **Thay đổi trong hotfix** (`diff` với v2):
   - `Trường pinned khác nhau: ['params']`: `temperature` tăng từ `0.2` lên `1.0` (`max_tokens` giữ `256`).
+- Ảnh Langfuse lọc `version:cand-9ba710fc`: `submission/evidence/cp5-v3-version-filter.jpg`.
 - **Nguyên nhân gốc** và chuỗi bằng chứng:
   - Trường bị đổi: `params.temperature` `0.2 -> 1.0`.
   - Biểu hiện trong trace (`rel-93afd45e2a-candidate.json`, 8/20 ticket tụt):
@@ -128,9 +131,9 @@
 ## 10. Bằng chứng ảnh
 
 - CP1: `cp1-tool-trace.jpg`, `cp1-named-trace.jpg`, `cp1-research-pipeline.jpg`, `cp1-adk-score.jpg`.
-- CP2: `cp2-v1-t021.jpg`, `cp2-v1-t033.jpg` (hai lỗi priority v1).
-- CP4: `cp4-v2-t021.jpg` (T021 được sửa), `pr-v2-green.jpg`.
-- CP5: `cp5-v3-t014.jpg`, `cp5-v3-t021.jpg`, `cp5-v3-t033.jpg` (regression candidate), `pr-v3-red.jpg`.
+- CP2: `cp2-v1-version-filter.jpg`, `cp2-v1-t021.jpg`, `cp2-v1-t033.jpg` (hai lỗi priority v1).
+- CP4: `cp4-v2-version-filter.jpg`, `cp4-v2-t021.jpg` (T021 được sửa), `pr-v2-green.jpg`.
+- CP5: `cp5-v3-version-filter.jpg`, `cp5-v3-t014.jpg`, `cp5-v3-t021.jpg`, `cp5-v3-t033.jpg` (regression candidate), `pr-v3-red.jpg`.
 - Tất cả ảnh nằm trong `submission/evidence/`; ID trace tương ứng được ghi trong các mục trên.
 
 ## 11. Tài liệu tham khảo
