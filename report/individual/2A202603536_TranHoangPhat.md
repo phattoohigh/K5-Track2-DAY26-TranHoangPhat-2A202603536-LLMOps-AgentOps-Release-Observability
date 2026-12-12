@@ -9,13 +9,17 @@
 - Dataset version (in ra khi chạy `eval`): `ds-4dab2dc2c6` (thường, 20 ticket) và `ds-df8e1e1574` (mùa cao điểm `peak`, 20 ticket)
 - Hệ điều hành / Python: macOS / Python 3.11.18 (`.venv`)
 
+## CP0 — Khởi tạo
+
+- MSSV `2A202603536` quyết định bộ ticket và lỗi hotfix được sinh ra, giúp mỗi học viên có tình huống riêng và coach đối chiếu đúng bài. Mock LLM cố định theo bundle và ticket giúp chạy lại report ra cùng kết quả, tách lỗi release/gate khỏi dao động của dịch vụ LLM.
+
 ## 2. CP1 — Trace agent ADK
 
 - Trace Example 1–4 đã chạy thành công trên `jp.cloud.langfuse.com` với `user_id = 2A202603536` và `GEMINI_MODEL = gemini-3.5-flash-lite`:
-  - Example 1 (`hello_agent` + tool `say_hello`): trả về `Hello Langfuse` qua tool call `say_hello` *(đính kèm ảnh chụp trong `submission/evidence/`)*.
-  - Example 2 (`hello-agent-request`): gắn `tags=["google-adk", "cookbook"]` và `metadata={"example": "named-trace"}` *(đính kèm ảnh chụp trong `submission/evidence/`)*.
-  - Example 3 (`research-pipeline`): chạy tuần tự `researcher` -> `writer` qua session state `research_findings` *(đính kèm ảnh chụp trong `submission/evidence/`)*.
-  - Example 4 (`adk-request`): `Scored trace_id: 6dae76dcaadffb2108323eca1daff386`, gắn score `user-feedback = 1` (`NUMERIC`, comment `"The answer was helpful."`) *(đính kèm ảnh chụp trong `submission/evidence/`)*.
+  - Example 1 (`hello_agent` + tool `say_hello`): trả về `Hello Langfuse` qua tool call `say_hello` *(ảnh `submission/evidence/cp1-tool-trace.jpg`, trace `e4858972636a4272affc2c8600ba2fbb`)*.
+  - Example 2 (`hello-agent-request`): gắn `tags=["google-adk", "cookbook"]` và `metadata={"example": "named-trace"}` *(ảnh `submission/evidence/cp1-named-trace.jpg`, trace `0f0ca41b412ffd60954a9d02b8d6c688`)*.
+  - Example 3 (`research-pipeline`): chạy tuần tự `researcher` -> `writer` qua session state `research_findings` *(ảnh `submission/evidence/cp1-research-pipeline.jpg`, trace `fae078a95d176d1420586d7fd01ec65d`)*.
+  - Example 4 (`adk-request`): `Scored trace_id: 6dae76dcaadffb2108323eca1daff386`, gắn score `user-feedback = 1` (`NUMERIC`, comment `"The answer was helpful."`) *(ảnh `submission/evidence/cp1-adk-score.jpg`)*.
 - Vì sao Example 2 phải dùng `run_async()`: `propagate_attributes(...)` lưu thuộc tính trong OpenTelemetry / Python `contextvars` ở luồng/coroutine hiện tại. `runner.run()` chạy vòng lặp đồng bộ trong thread/context riêng nên không kế thừa OTel context của `with propagate_attributes(...)`; `runner.run_async()` chạy trực tiếp trong cùng `asyncio` context nên span con nhận đúng `trace_name`, `tags` và `metadata`.
 
 ## 3. CP2 — Release unit và baseline
@@ -71,7 +75,7 @@
 - Release `paused` (judge-timeout) và `promoted`:
   - `paused`: `rel-0cf9b4cbc2` (`judge_coverage=0.750 < 0.9` -> `INCONCLUSIVE` -> `paused`, production giữ `v1`), evidence: `submission/reports/rel-0cf9b4cbc2-{baseline,candidate,gate}.json`.
   - `promoted`: `rel-2e5bbd2bb7` (`PASS` -> `promoted`, production lên `v2`), evidence: `submission/reports/rel-2e5bbd2bb7-{baseline,candidate,gate}.json`.
-- Link PR có check `eval-gate` xanh: *(mở PR trên GitHub với `release/bundles/v2.yaml` và cập nhật link + ảnh vào `submission/evidence/`)*
+- Link PR có check `eval-gate` xanh: https://github.com/phattoohigh/K5-Track2-DAY26-TranHoangPhat-2A202603536-LLMOps-AgentOps-Release-Observability/pull/1 (`submission/evidence/pr-v2-green.jpg`; 1/1 check passed, đã merge vào `main`).
 - So sánh trace v1 và v2 trên cùng một ticket (`T021`):
   - `v1` trace `8663a20e02b9f9836e889a78b22f376a`: `priority: "P3"` (sai).
   - `v2` trace `cbf2643af54d5d2080922bbd2e658639`: `priority: "P1"` (đúng).
@@ -99,7 +103,7 @@
   - Lệnh: `.venv/bin/python src/run.py rollback --to-version 2 --reason "..." --ticket INC-20261212`.
   - Thời gian thực hiện: ~3 giây (chỉ dời nhãn `production` trong `registry.json` về `v2` và ghi 1 dòng audit, không cần chạy lại eval hay build/deploy code).
 - **Phòng ngừa:** Không cho phép merge PR khi `eval-gate` đỏ; bắt buộc review diff các trường `PINNED_FIELDS` (đặc biệt `temperature`); nếu buộc phải override thì tự động bật cảnh báo/eval lại sau vài phút để rollback sớm.
-- Link PR có check `eval-gate` đỏ: *(mở PR trên GitHub với `release/bundles/v3-hotfix.yaml` và cập nhật link + ảnh vào `submission/evidence/`)*
+- Link PR có check `eval-gate` đỏ: https://github.com/phattoohigh/K5-Track2-DAY26-TranHoangPhat-2A202603536-LLMOps-AgentOps-Release-Observability/pull/2 (`submission/evidence/pr-v3-red.jpg`; 1/1 check failed; PR không merge).
 
 ## 7. Bonus
 
@@ -118,10 +122,18 @@
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md`: Hoàn thành đầy đủ CP0–CP5 và cả 2 phần Bonus B1, B2 (`pytest -q`: 12 passed). Còn cần bổ sung ảnh chụp Langfuse & ảnh PR GitHub Actions (`eval-gate` xanh/đỏ) vào `submission/evidence/` trước khi nộp.
+- Điểm tự chấm theo `RUBRIC.md`: Hoàn thành đầy đủ CP0–CP5 và cả 2 phần Bonus B1, B2 (`pytest -q`: 12 passed). Đã bổ sung ảnh Langfuse và ảnh PR GitHub Actions (`eval-gate` xanh/đỏ) vào `submission/evidence/`.
 - Điều học được nhiều nhất: Tầm quan trọng của việc tách release unit bất biến (có digest) khỏi nhãn di động (`production`), dùng eval gate tương đối (`score_drop`) thay vì chỉ ngưỡng tuyệt đối, và có audit trail + cơ chế rollback nhanh bằng dời nhãn.
 
-## 10. Tài liệu tham khảo
+## 10. Bằng chứng ảnh
+
+- CP1: `cp1-tool-trace.jpg`, `cp1-named-trace.jpg`, `cp1-research-pipeline.jpg`, `cp1-adk-score.jpg`.
+- CP2: `cp2-v1-t021.jpg`, `cp2-v1-t033.jpg` (hai lỗi priority v1).
+- CP4: `cp4-v2-t021.jpg` (T021 được sửa), `pr-v2-green.jpg`.
+- CP5: `cp5-v3-t014.jpg`, `cp5-v3-t021.jpg`, `cp5-v3-t033.jpg` (regression candidate), `pr-v3-red.jpg`.
+- Tất cả ảnh nằm trong `submission/evidence/`; ID trace tương ứng được ghi trong các mục trên.
+
+## 11. Tài liệu tham khảo
 
 - Tài liệu đã dùng: `README.md`, `CHECKPOINTS.md`, `RULES.md`, `SUBMISSION.md`, `src/README.md`.
 - Công cụ AI đã dùng, dùng cho phần nào: Antigravity hỗ trợ cài đặt các hàm, chạy kiểm thử CLI và tổng hợp số liệu từ các report JSON đã sinh ra.
